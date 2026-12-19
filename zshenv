@@ -30,6 +30,7 @@ path_prepend "$HOME/usr/uncrustify-0.75.1/bin"
 path_prepend "$HOME/usr/groovy-4.0.23/bin"
 path_prepend "$HOME/usr/nvim-0.13.0/bin"
 path_prepend "$HOME/usr/ruff-0.17.8/bin"
+path_prepend "$HOME/.elan/bin" # Lean toolchains, see ~/.elan/settings.toml
 path_prepend "$HOME/.local/bin"
 path_prepend "$HOME/bin"
 export PATH
