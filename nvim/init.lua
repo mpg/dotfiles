@@ -108,7 +108,9 @@ function on_lsp_attach(ev)
     local opts = { buffer = ev.buf }
 
     -- Information
-    vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
+    vim.keymap.set('n', 'K', function()
+        vim.lsp.buf.hover({ border = 'rounded' }) -- or single, double, shadow
+    end, opts)
     vim.keymap.set('n', 'gd', vim.lsp.buf.definition, opts)
     vim.keymap.set('n', 'gD', vim.lsp.buf.declaration, opts)
     vim.keymap.set('n', 'gi', vim.lsp.buf.implementation, opts)
@@ -126,19 +128,19 @@ function on_lsp_attach(ev)
     vim.bo[ev.buf].omnifunc = 'v:lua.vim.lsp.omnifunc'
     vim.keymap.set('i', '<C-p>', '<C-x><C-o>', opts)
 
-    -- I don't like the signs column (E, W, H)
-    vim.diagnostic.config({signs = false})
-
-    -- Add a border around the LSP hover window
-    vim.lsp.handlers["textDocument/hover"] = vim.lsp.with(
-        vim.lsp.handlers.hover,
-        { border = "rounded" } -- "single", "double", "shadow"
-    )
+    vim.diagnostic.config({
+        -- I don't like the signs column (E, W, H)
+        signs = false,
+        -- Show the diagnostic after jumping to it with [d ]d (built-in maps)
+        jump = {
+            on_jump = function()
+                vim.diagnostic.open_float({ scope = 'cursor', focus = false })
+            end,
+        },
+    })
 
     -- See `:help vim.diagnostic.*` for documentation on any of the below functions
     vim.keymap.set('n', '<leader>e', vim.diagnostic.open_float)
-    vim.keymap.set('n', '[d', vim.diagnostic.goto_prev)
-    vim.keymap.set('n', ']d', vim.diagnostic.goto_next)
     vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist)
 
     -- Refresh diagnostics more frequently (not really working)
@@ -207,27 +209,22 @@ require("lazy").setup({
     {
         'neovim/nvim-lspconfig',
         config = function()
-            -- Setup language servers.
-            local lspconfig = require('lspconfig')
+            -- Setup language servers: this plugin provides default configs,
+            -- which vim.lsp.config() extends. See `:help lsp-config`.
 
             -- Rust with rust-analyzer
-            lspconfig.rust_analyzer.setup {
-                -- Server-specific settings. See `:help lspconfig-setup`
+            vim.lsp.config('rust_analyzer', {
                 -- https://rust-analyzer.github.io/book/configuration.html
                 settings = {
                     ['rust-analyzer'] = {},
                 },
-            }
-
-            -- Python with ruff (not ruff-lsp)
-            lspconfig.ruff.setup({
-                init_options = {
-                    settings = {
-                        -- Ruff language server settings go here
-                        -- see https://docs.astral.sh/ruff/editors/settings/ ?
-                    }
-                }
             })
+
+            -- Python with ruff (not ruff-lsp): default settings for now.
+            -- Settings would go in init_options.settings (not empty: {} is
+            -- sent as a JSON array), see https://docs.astral.sh/ruff/editors/settings/
+
+            vim.lsp.enable({ 'rust_analyzer', 'ruff' })
 
             -- Use LspAttach autocommand to only map the following keys
             -- after the language server attaches to the current buffer
