@@ -234,4 +234,14 @@ require("lazy").setup({
             })
         end
     },
+    -- Lean: LSP, infoview, unicode input (\a -> α). See :help lean.nvim
+    {
+        'Julian/lean.nvim',
+        event = { 'BufReadPre *.lean', 'BufNewFile *.lean' },
+        init = function()
+            vim.g.lean_config = {
+                mappings = true, -- <LocalLeader> mappings, see :help lean.nvim
+            }
+        end,
+    },
 })
